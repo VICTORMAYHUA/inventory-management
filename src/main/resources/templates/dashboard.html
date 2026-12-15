@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Resumen')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+
+<main class="container">
+    <h1 class="h3 mb-4">Resumen del inventario</h1>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card summary-card border-primary">
+                <div class="card-body">
+                    <div class="text-muted small">Productos registrados</div>
+                    <div class="display-6" th:text="${dashboardSummary.totalProducts}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card summary-card border-success">
+                <div class="card-body">
+                    <div class="text-muted small">Categorías</div>
+                    <div class="display-6" th:text="${dashboardSummary.totalCategories}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card summary-card border-warning">
+                <div class="card-body">
+                    <div class="text-muted small">Valor total del inventario</div>
+                    <div class="display-6"
+                         th:text="'S/ ' + ${#numbers.formatDecimal(dashboardSummary.totalInventoryValue, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-white">
+            <i class="bi bi-exclamation-triangle text-danger"></i>
+            <strong>Productos con stock bajo</strong>
+            <span class="badge bg-danger ms-1" th:text="${#lists.size(dashboardSummary.productsBelowMinimumStock)}">0</span>
+        </div>
+        <div class="card-body p-0">
+            <p th:if="${#lists.isEmpty(dashboardSummary.productsBelowMinimumStock)}" class="text-muted p-3 mb-0">
+                Todos los productos están por encima de su stock mínimo.
+            </p>
+            <table th:unless="${#lists.isEmpty(dashboardSummary.productsBelowMinimumStock)}" class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>SKU</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th class="text-end">Stock actual</th>
+                    <th class="text-end">Stock mínimo</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="lowStockProduct : ${dashboardSummary.productsBelowMinimumStock}">
+                    <td><code th:text="${lowStockProduct.sku}">SKU</code></td>
+                    <td><a th:href="@{/products/{productIdentifier}(productIdentifier=${lowStockProduct.productIdentifier})}"
+                           th:text="${lowStockProduct.name}">Producto</a></td>
+                    <td th:text="${lowStockProduct.categoryName}">Categoría</td>
+                    <td class="text-end text-danger fw-semibold" th:text="${lowStockProduct.stockQuantity}">0</td>
+                    <td class="text-end" th:text="${lowStockProduct.minimumStockQuantity}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

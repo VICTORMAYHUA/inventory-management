@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${product.name})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('products')}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+    <nav aria-label="Ruta de navegación">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/products}">Productos</a></li>
+            <li class="breadcrumb-item active" aria-current="page" th:text="${product.name}">Producto</li>
+        </ol>
+    </nav>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h1 class="h3 mb-1" th:text="${product.name}">Producto</h1>
+                    <code th:text="${product.sku}">SKU</code>
+                    <span class="badge bg-secondary ms-2" th:text="${product.categoryName}">Categoría</span>
+                    <span th:if="${product.belowMinimumStock}" class="badge bg-danger ms-1">Stock bajo</span>
+                </div>
+                <div sec:authorize="hasRole('ADMIN')" class="d-flex gap-2">
+                    <a th:href="@{/products/{productIdentifier}/edit(productIdentifier=${product.productIdentifier})}"
+                       class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Editar</a>
+                    <form th:action="@{/products/{productIdentifier}/delete(productIdentifier=${product.productIdentifier})}"
+                          method="post" onsubmit="return confirm('¿Eliminar este producto?');">
+                        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Eliminar</button>
+                    </form>
+                </div>
+            </div>
+
+            <p class="text-muted" th:text="${product.description} ?: 'Sin descripción'">Descripción</p>
+
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Precio unitario</dt>
+                <dd class="col-sm-8" th:text="'S/ ' + ${#numbers.formatDecimal(product.unitPrice, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</dd>
+
+                <dt class="col-sm-4">Stock actual</dt>
+                <dd class="col-sm-8" th:text="${product.stockQuantity}">0</dd>
+
+                <dt class="col-sm-4">Stock mínimo</dt>
+                <dd class="col-sm-8" th:text="${product.minimumStockQuantity}">0</dd>
+
+                <dt class="col-sm-4">Valor en inventario</dt>
+                <dd class="col-sm-8" th:text="'S/ ' + ${#numbers.formatDecimal(product.inventoryValue, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</dd>
+
+                <dt class="col-sm-4">Creado</dt>
+                <dd class="col-sm-8" th:text="${#temporals.format(product.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</dd>
+
+                <dt class="col-sm-4">Última actualización</dt>
+                <dd class="col-sm-8" th:text="${#temporals.format(product.updatedAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</dd>
+            </dl>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

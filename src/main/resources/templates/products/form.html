@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editingExistingProduct} ? 'Editar producto' : 'Nuevo producto')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('products')}"></nav>
+
+<main class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="h3 mb-3" th:text="${editingExistingProduct} ? 'Editar producto' : 'Nuevo producto'">Producto</h1>
+
+            <div th:if="${#lists.isEmpty(availableCategories)}" class="alert alert-warning">
+                Primero debes <a th:href="@{/categories/new}">crear una categoría</a> para poder registrar productos.
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form th:action="@{${formActionUrl}}" th:object="${productForm}" method="post" novalidate>
+
+                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                            <p th:each="globalError : ${#fields.globalErrors()}" th:text="${globalError}" class="mb-0">Error</p>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="sku" class="form-label">Código SKU *</label>
+                                <input type="text" id="sku" th:field="*{sku}" class="form-control text-uppercase"
+                                       th:classappend="${#fields.hasErrors('sku')} ? 'is-invalid'" maxlength="30">
+                                <div class="invalid-feedback" th:errors="*{sku}">Error de SKU</div>
+                            </div>
+                            <div class="col-md-8">
+                                <label for="name" class="form-label">Nombre *</label>
+                                <input type="text" id="name" th:field="*{name}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'" maxlength="120">
+                                <div class="invalid-feedback" th:errors="*{name}">Error de nombre</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="description" class="form-label">Descripción</label>
+                                <textarea id="description" th:field="*{description}" class="form-control" rows="3"
+                                          th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'" maxlength="500"></textarea>
+                                <div class="invalid-feedback" th:errors="*{description}">Error de descripción</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="categoryIdentifier" class="form-label">Categoría *</label>
+                                <select id="categoryIdentifier" th:field="*{categoryIdentifier}" class="form-select"
+                                        th:classappend="${#fields.hasErrors('categoryIdentifier')} ? 'is-invalid'">
+                                    <option value="">Seleccione una categoría</option>
+                                    <option th:each="availableCategory : ${availableCategories}"
+                                            th:value="${availableCategory.categoryIdentifier}"
+                                            th:text="${availableCategory.name}">Categoría</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{categoryIdentifier}">Error de categoría</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="unitPrice" class="form-label">Precio unitario (S/) *</label>
+                                <input type="number" id="unitPrice" th:field="*{unitPrice}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('unitPrice')} ? 'is-invalid'" step="0.01" min="0.01">
+                                <div class="invalid-feedback" th:errors="*{unitPrice}">Error de precio</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="stockQuantity" class="form-label">Stock actual *</label>
+                                <input type="number" id="stockQuantity" th:field="*{stockQuantity}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('stockQuantity')} ? 'is-invalid'" min="0">
+                                <div class="invalid-feedback" th:errors="*{stockQuantity}">Error de stock</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="minimumStockQuantity" class="form-label">Stock mínimo *</label>
+                                <input type="number" id="minimumStockQuantity" th:field="*{minimumStockQuantity}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('minimumStockQuantity')} ? 'is-invalid'" min="0">
+                                <div class="form-text">Cuando el stock llegue a este valor, el producto aparecerá como "stock bajo".</div>
+                                <div class="invalid-feedback" th:errors="*{minimumStockQuantity}">Error de stock mínimo</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar</button>
+                            <a th:href="${editingExistingProduct} ? @{/products/{productIdentifier}(productIdentifier=${editedProductIdentifier})} : @{/products}"
+                               class="btn btn-outline-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>
