@@ -1,0 +1,27 @@
+# Configuración por defecto: base de datos H2 en memoria para ejecutar rápido en local.
+# En Docker se activa el perfil "postgres" (ver application-postgres.yml).
+spring:
+  application:
+    name: inventory-management
+  datasource:
+    url: jdbc:h2:mem:inventory_database;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  thymeleaf:
+    cache: ${THYMELEAF_CACHE:true}
+
+application:
+  initial-data:
+    administrator-username: ${ADMIN_USERNAME:admin}
+    administrator-password: ${ADMIN_PASSWORD:}
+    viewer-username: ${VIEWER_USERNAME:consultor}
+    viewer-password: ${VIEWER_PASSWORD:}
+    load-sample-inventory: ${LOAD_SAMPLE_INVENTORY:true}
+
+logging:
+  level:
+    com.inventory: INFO
