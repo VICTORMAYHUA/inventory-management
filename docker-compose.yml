@@ -1,0 +1,41 @@
+# Levanta todo con un solo comando:  docker compose up --build
+# Los valores por defecto sirven para probar en local; cámbialos en un archivo .env (ver .env.example).
+services:
+
+  inventory-database:
+    image: postgres:16-alpine
+    container_name: inventory-database
+    environment:
+      POSTGRES_DB: inventory_database
+      POSTGRES_USER: ${DATABASE_USERNAME:-inventory}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-inventory}
+    volumes:
+      - inventory-database-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USERNAME:-inventory} -d inventory_database"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  inventory-application:
+    build: .
+    container_name: inventory-application
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DATABASE_URL: jdbc:postgresql://inventory-database:5432/inventory_database
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-inventory}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-inventory}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin12345}
+      VIEWER_USERNAME: ${VIEWER_USERNAME:-consultor}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:-Consultor12345}
+      LOAD_SAMPLE_INVENTORY: ${LOAD_SAMPLE_INVENTORY:-true}
+    ports:
+      - "${APPLICATION_PORT:-8080}:8080"
+    depends_on:
+      inventory-database:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  inventory-database-data:
